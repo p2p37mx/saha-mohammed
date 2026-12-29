@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,3 +15,6 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: {name: saha-mohammed, path: app/build/outputs/apk/debug/app-debug.apk}
+      - run: gh release create "$((GITHUB_RUN_NUMBER+100))" app/build/outputs/apk/debug/app-debug.apk --title "v$((GITHUB_RUN_NUMBER+100))" --notes "تحديث" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
